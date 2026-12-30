@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCD Physics S2 — المنصة الجامعية للفيزياء | ALI EZ-ZAHIR</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo (Arabic), Inter (French/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            latin: ['Inter', 'sans-serif'],
+            math: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .ltr {
+      direction: ltr;
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    .math-formula {
+      font-family: 'Georgia', 'Cambria', 'Times New Roman', serif;
+      font-style: italic;
+      letter-spacing: 0.015em;
+    }
+    .pdf-paper {
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(148, 163, 184, 0.22);
+    }
+    .tap-btn {
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
+    /* Print / Save as PDF styling */
+    @media print {
+      header, footer, .no-print, #toast-container, #auth-modal, #confirm-modal {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .pdf-paper {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-break {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Custom Confirm Modal (No browser alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-sm shadow-2xl fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-1">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-sm text-slate-500 dark:text-slate-400 mb-6">هل أنت متأكد؟</p>
+      <div class="flex gap-3">
+        <button id="confirm-cancel" type="button" class="tap-btn flex-1 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">إلغاء</button>
+        <button id="confirm-ok" type="button" class="tap-btn flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Email/Password + Google) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl fade-in relative">
+      <button id="close-auth-modal" type="button" aria-label="إغلاق" class="absolute top-4 left-4 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md font-extrabold text-xl ltr">Φ</div>
+        <h2 id="auth-modal-title" class="text-xl font-extrabold text-slate-900 dark:text-white">تسجيل الدخول</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">UCD Physics S2 — احفظ تقدمك أو ادخل كأدمن</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-5">
+        <button id="auth-tab-login" type="button" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">تسجيل الدخول</button>
+        <button id="auth-tab-register" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400">إنشاء حساب</button>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5">
+        <div>
+          <label for="auth-email" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">البريد الإلكتروني (Email)</label>
+          <input id="auth-email" type="email" required placeholder="example@gmail.com" class="ltr w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="auth-password" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">كلمة السر (Password)</label>
+          <input id="auth-password" type="password" required placeholder="••••••••" class="ltr w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="tap-btn w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md text-sm">
+          دخول
+        </button>
+      </form>
+
+      <div class="relative my-4">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+        <div class="relative flex justify-center text-xs"><span class="px-2.5 bg-white dark:bg-slate-900 text-slate-400 font-semibold">أو</span></div>
+      </div>
+
+      <button id="google-signin-btn" type="button" class="tap-btn w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-bold text-sm text-slate-700 dark:text-slate-200 shadow-sm">
+        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>تسجيل الدخول عبر Google</span>
+      </button>
+
+      <div id="firebase-status-note" class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+        <strong>ملاحظة:</strong> التطبيق يعمل حالياً في الوضع المحلي الكامل. لتفعيل المصادقة السحابية عبر Google، ألصق مفاتيح <code>firebaseConfig</code> الخاصة بك في الكود.
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="nav-home-btn" type="button" class="flex items-center gap-2.5 text-right min-w-0 group">
+        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-white flex items-center justify-center font-black text-lg shadow-sm ltr group-hover:scale-105 transition-transform">
+          Φ
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <p class="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate ltr">UCD Physics S2</p>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 ltr">ALI EZ-ZAHIR</span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">كلية العلوم • جامعة شعيب الدكالي — الجديدة</p>
+        </div>
+      </button>
+
+      <!-- Global Search (Desktop) -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
+        <input
+          id="global-search-desktop"
+          type="text"
+          placeholder="ابحث عن مادة، فصل، قانون أو مبرهنة..."
+          class="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="nav-admin-btn" type="button" class="hidden tap-btn items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+          <span>Admin Panel</span>
+        </button>
+
+        <button id="nav-auth-btn" type="button" class="tap-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+          تسجيل الدخول
+        </button>
+
+        <button id="nav-logout-btn" type="button" title="تسجيل الخروج" class="hidden tap-btn items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+          <span id="nav-user-label" class="max-w-[90px] truncate ltr"></span>
+          <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </button>
+
+        <button id="theme-toggle" type="button" aria-label="تغيير الوضع" class="tap-btn p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700">
+          <svg id="icon-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =========================================================
+         VIEW 1: HOME (HERO + 6 MODULES)
+    ========================================================== -->
+    <main id="home-view" class="space-y-7 fade-in">
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 text-white p-6 sm:p-10 shadow-xl">
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-2xl space-y-3">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 border border-white/15">
+                FS UCD — El Jadida • Semestre 2
+              </span>
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                تم تصميم هذا الموقع بفضل علي الزاهر — ALI EZ-ZAHIR
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
+              منصة الفيزياء S2 — نسخة PDF الأكاديمية
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              دروس مفصلة مقسمة إلى فصول بنظام <strong>I. / 1. / a)</strong> مثل مطبوعات الكلية (Polycopiés)، مع تعاريف، مبرهنات، ملاحظات الأستاذ، رسومات SVG توضيحية، إمكانية الطباعة أو الحفظ كـ PDF، ملخصات، تمارين TD محلولة، و QCM تفاعلية.
+            </p>
+          </div>
+
+          <div class="bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl p-5 min-w-[250px] space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-200">
+              <span>تقدم المراجعة</span>
+              <span id="global-progress-pct" class="text-emerald-300">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+              <div id="global-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-center">
+              <div class="bg-white/10 rounded-xl p-2">
+                <p id="stat-modules-count" class="text-lg font-black text-white">6</p>
+                <p class="text-[11px] text-slate-300">مواد S2</p>
+              </div>
+              <div class="bg-white/10 rounded-xl p-2">
+                <p id="stat-favorites-count" class="text-lg font-black text-amber-300">0</p>
+                <p class="text-[11px] text-slate-300">المفضلة</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Search & Filters -->
+      <div class="space-y-3">
+        <div class="md:hidden relative">
+          <input id="global-search-mobile" type="text" placeholder="ابحث عن مادة، فصل، أو قانون..." class="w-full pr-10 pl-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm" />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-filter="all" type="button" class="filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">الكل (6)</button>
+            <button data-filter="physics" type="button" class="filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">الفيزياء</button>
+            <button data-filter="math" type="button" class="filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">الرياضيات</button>
+            <button data-filter="favorites" type="button" class="filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-slate-800">★ المفضلة</button>
+          </div>
+          <p id="search-results-label" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+        </div>
+      </div>
+
+      <section id="modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+    </main>
+
+    <!-- =========================================================
+         VIEW 2: MODULE DETAIL (5 TABS + PDF COURSE VIEWER)
+    ========================================================== -->
+    <section id="module-view" class="hidden space-y-6 fade-in">
+      <!-- Module Header Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm no-print">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <button id="back-home-btn" type="button" class="tap-btn mt-1 flex-shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="mod-detail-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 ltr"></span>
+                <span class="text-[11px] font-semibold text-slate-400">FS UCD • S2</span>
+              </div>
+              <h2 id="mod-detail-title" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white ltr text-right"></h2>
+              <p id="mod-detail-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="print-pdf-btn" type="button" class="tap-btn px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+              </svg>
+              <span>طباعة / PDF</span>
+            </button>
+            <button id="mod-fav-btn" type="button" class="tap-btn px-3.5 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1">
+              <span id="mod-fav-icon">☆</span>
+              <span id="mod-fav-text" class="hidden sm:inline">المفضلة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Module Tabs -->
+        <div class="mt-5 flex overflow-x-auto gap-2 pb-1">
+          <button data-tab="lessons" type="button" class="mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm">
+            1. الدروس (Cours PDF)
+          </button>
+          <button data-tab="summaries" type="button" class="mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            2. الملخصات (Résumés)
+          </button>
+          <button data-tab="diagrams" type="button" class="mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            3. الخطاطات (Schémas)
+          </button>
+          <button data-tab="exercises" type="button" class="mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            4. التمارين والحلول (TD)
+          </button>
+          <button data-tab="exams" type="button" class="mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            5. الامتحانات و QCM
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div id="mod-tab-content" class="space-y-5"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: ADMIN PANEL (STRICTLY aaalone799@gmail.com)
+    ========================================================== -->
+    <section id="admin-view" class="hidden space-y-6 fade-in no-print">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 mb-1.5 ltr">
+            Admin Authorized • aaalone799@gmail.com
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">لوحة تحكم الأدمن (Admin Panel)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">إضافة وتعديل الفصول، الملخصات، التمارين، وأسئلة الامتحانات.</p>
+        </div>
+        <button id="admin-back-home" type="button" class="tap-btn px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">
+          العودة للمنصة
+        </button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">إضافة محتوى جديد</h3>
+          <select id="admin-content-type" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="chapter">فصل جديد (Chapitre PDF)</option>
+            <option value="summary">ملخص / قانون (Résumé)</option>
+            <option value="exercise">تمرين مع حل (TD)</option>
+            <option value="qcm">سؤال امتحان (QCM)</option>
+          </select>
+        </div>
+
+        <form id="admin-add-form" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اختر المادة</label>
+              <select id="admin-module-select" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
+              <label id="admin-title-label" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">عنوان الفصل / السؤال</label>
+              <input id="admin-title-input" type="text" required placeholder="مثال: Chapitre 3 : Dipôle électrostatique" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div id="admin-body-group">
+            <label id="admin-body-label" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">المحتوى التفصيلي</label>
+            <textarea id="admin-body-input" rows="3" placeholder="اكتب نص الدرس أو القاعدة أو التمرين..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div id="admin-extra-group" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">مستوى الصعوبة (للتمرين)</label>
+              <select id="admin-difficulty" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="Facile">Facile</option>
+                <option value="Moyen">Moyen</option>
+                <option value="Examen">Examen</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تلميح (Indice)</label>
+              <input id="admin-hint-input" type="text" placeholder="تلميح مساعد للطالب..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+
+          <div id="admin-solution-group" class="hidden">
+            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الحل المفصل (Corrigé)</label>
+            <textarea id="admin-solution-input" rows="3" placeholder="اكتب خطوات الحل بالتفصيل..." class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+          </div>
+
+          <div id="admin-qcm-group" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="admin-opt-0" type="text" placeholder="الاختيار A" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="admin-opt-1" type="text" placeholder="الاختيار B" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="admin-opt-2" type="text" placeholder="الاختيار C" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input id="admin-opt-3" type="text" placeholder="الاختيار D" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="admin-correct-index" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                <option value="0">الجواب الصحيح: A</option>
+                <option value="1">الجواب الصحيح: B</option>
+                <option value="2">الجواب الصحيح: C</option>
+                <option value="3">الجواب الصحيح: D</option>
+              </select>
+              <input id="admin-qcm-note" type="text" placeholder="شرح بالدارجة أو الفرنسية..." class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" class="tap-btn px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
+            حفظ وإضافة
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">ملخص المحتوى الحالي</h3>
+          <button id="admin-reset-data" type="button" class="tap-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+            استعادة البيانات الافتراضية
+          </button>
+        </div>
+        <div id="admin-modules-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+      <div>
+        <p class="text-sm font-black text-slate-900 dark:text-white ltr">UCD Physics S2 — PDF Academic Edition</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">كلية العلوم • جامعة شعيب الدكالي — الجديدة (FS UCD - El Jadida)</p>
+      </div>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="text-xs sm:text-sm font-extrabold text-indigo-800 dark:text-indigo-200">
+          Designed by ALI EZ-ZAHIR | تم تصميم هذا الموقع بفضل علي الزاهر
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    let signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged;
+
+    // =========================================================================
+    // 1. FIREBASE CONFIG (Replace with your keys to enable cloud Google Auth)
+    // =========================================================================
+    const ADMIN_EMAIL = "aaalone799@gmail.com";
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let auth = null;
+    if (isFirebaseConfigured) {
+      try {
+        const base = "https://www.gstatic.com/firebasejs/11.6.1/";
+        const { initializeApp } = await import(base + "firebase-app.js");
+        const fa = await import(base + "firebase-auth.js");
+        ({ signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } = fa);
+        const app = initializeApp(firebaseConfig);
+        auth = fa.getAuth(app);
+        document.getElementById('firebase-status-note').classList.add('hidden');
+      } catch (e) {
+        console.warn("Firebase init fallback:", e);
+      }
+    }
+
+    // =========================================================================
+    // 2. RICH PDF-STYLE ACADEMIC DATA (6 MODULES, 2 CHAPTERS EACH)
+    // =========================================================================
+    const DEFAULT_MODULES = [
+      {
+        id: 'electro-magneto',
+        code: 'PHY S2 • M1',
+        category: 'physics',
+        icon: '⚡',
+        title: 'Électrostatique & Magnétostatique',
+        subtitle: 'قانون كولوم، الحقل والكمون الكهربائي، مبرهنة غوص، بيو وسافار، مبرهنة أمبير',
+        chapters: [
+          {
+            id: 'em-ch1',
+            number: 'Chapitre 1',
+            title: 'Électrostatique : Loi de Coulomb, Champ & Théorème de Gauss',
+            sections: [
+              {
+                heading: 'I. Interaction électrostatique & Champ E',
+                subsections: [
+                  {
+                    sub: '1. Loi de Coulomb dans le vide',
+                    text: 'Deux charges ponctuelles q₁ et q₂ placées aux points M₁ et M₂ exercent l’une sur l’autre une force électrostatique dirigée selon la droite (M₁M₂).',
+                    points: [
+                      'a) Si q₁·q₂ > 0 : la force est répulsive (تنافر).',
+                      'b) Si q₁·q₂ < 0 : la force est attractive (تجاذب).'
+                    ],
+                    callout: {
+                      type: 'law',
+                      title: 'Loi de Coulomb',
+                      body: 'F₁→₂ = (1 / 4πε₀) · (q₁ q₂ / r²) · u₁₂   avec   ε₀ ≈ 8,854×10⁻¹² F·m⁻¹'
+                    }
+                  },
+                  {
+                    sub: '2. Champ électrostatique & Principe de superposition',
+                    text: 'Une charge source q crée en tout point M de l’espace un champ vectoriel E(M) = F / q₀. Pour une distribution continue, on intègre les contributions élémentaires dE.',
+                    callout: {
+                      type: 'definition',
+                      title: 'Définition — Distributions de charge',
+                      body: 'Linéique : dq = λ·dl (C/m) • Surfacique : dq = σ·dS (C/m²) • Volumique : dq = ρ·dV (C/m³).'
+                    }
+                  }
+                ]
+              },
+              {
+                heading: 'II. Théorème de Gauss & Applications',
+                subsections: [
+                  {
+                    sub: '1. Flux du champ à travers une surface fermée',
+                    text: 'Le théorème de Gauss permet de calculer rapidement E(M) lorsqu’il existe une forte symétrie (sphérique, cylindrique ou plane).',
+                    callout: {
+                      type: 'theorem',
+                      title: 'Théorème de Gauss',
+                      body: 'Φ = ∬_S E · dS = Q_int / ε₀'
+                    }
+                  },
+                  {
+                    sub: '2. Exemple résolu : Sphère uniformément chargée',
+                    text: 'Soit une sphère de rayon R et de densité volumique ρ constante.',
+                    callout: {
+                      type: 'example',
+                      title: 'Exemple résolu (مثال تطبيقي)',
+                      body: '• Pour r < R : E(r)·4πr² = (ρ · 4/3 πr³)/ε₀ ⇒ E(r) = ρr / (3ε₀).\n• Pour r > R : E(r)·4πr² = (ρ · 4/3 πR³)/ε₀ ⇒ E(r) = ρR³ / (3ε₀r²).'
+                    }
+                  },
+                  {
+                    sub: '3. Note méthodologique',
+                    text: '',
+                    callout: {
+                      type: 'note',
+                      title: 'Remarque du Prof (ملاحظة مهمة)',
+                      body: 'ديما قبل ما تكتب مبرهنة غوص، حدد جوج حوايج: (1) مستوى التناظر باش تعرف اتجاه E، و(2) اللاتغير (invariance) باش تعرف باش متعلق E(r).'
+                    }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 165" class="w-full h-auto max-h-52">
+                <rect x="6" y="6" width="448" height="153" rx="16" fill="#eef2ff" stroke="#c7d2fe" stroke-width="2"/>
+                <circle cx="110" cy="82" r="30" fill="#4f46e5"/>
+                <text x="110" y="87" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">+Q</text>
+                <circle cx="110" cy="82" r="58" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <line x1="140" y1="82" x2="195" y2="82" stroke="#4f46e5" stroke-width="3"/>
+                <polygon points="195,82 186,77 186,87" fill="#4f46e5"/>
+                <text x="176" y="70" fill="#312e81" font-size="12" font-weight="bold">E(r)</text>
+                <line x1="110" y1="24" x2="110" y2="8" stroke="#10b981" stroke-width="2"/>
+                <rect x="230" y="34" width="205" height="96" rx="12" fill="#fff" stroke="#cbd5e1"/>
+                <text x="332" y="60" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">Surface de Gauss (S)</text>
+                <text x="332" y="86" text-anchor="middle" fill="#4f46e5" font-size="13" font-style="italic" font-weight="bold">∬ E · dS = Q_int / ε₀</text>
+                <text x="332" y="110" text-anchor="middle" fill="#64748b" font-size="10">Symétrie sphérique ⇒ E radial</text>
+              </svg>
+            `
+          },
+          {
+            id: 'em-ch2',
+            number: 'Chapitre 2',
+            title: 'Magnétostatique : Biot-Savart & Théorème d’Ampère',
+            sections: [
+              {
+                heading: 'I. Champ magnétique & Loi de Biot-Savart',
+                subsections: [
+                  {
+                    sub: '1. Expression élémentaire dB',
+                    text: 'Un élément de courant I·dl crée au point M un champ magnétique élémentaire perpendiculaire au plan (dl, u).',
+                    callout: {
+                      type: 'law',
+                      title: 'Loi de Biot et Savart',
+                      body: 'dB = (μ₀ / 4π) · (I · dl ∧ u) / r²   avec   μ₀ = 4π × 10⁻⁷ H·m⁻¹'
+                    }
+                  },
+                  {
+                    sub: '2. Théorème d’Ampère',
+                    text: 'Pour un contour fermé orienté (C), la circulation de B ne dépend que de la somme algébrique des courants enlacés.',
+                    callout: {
+                      type: 'theorem',
+                      title: 'Théorème d’Ampère',
+                      body: '∮_C B · dl = μ₀ · Σ I_enlacés'
+                    }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 155" class="w-full h-auto max-h-48">
+                <rect x="6" y="6" width="448" height="143" rx="16" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
+                <line x1="120" y1="22" x2="120" y2="135" stroke="#0f172a" stroke-width="4"/>
+                <polygon points="120,20 114,32 126,32" fill="#0f172a"/>
+                <text x="135" y="34" fill="#0f172a" font-size="13" font-weight="bold">I</text>
+                <ellipse cx="120" cy="85" rx="68" ry="22" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="198" y="88" fill="#047857" font-size="12" font-weight="bold">B (tangent)</text>
+                <rect x="275" y="36" width="160" height="82" rx="12" fill="#fff" stroke="#cbd5e1"/>
+                <text x="355" y="64" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">Fil infini</text>
+                <text x="355" y="90" text-anchor="middle" fill="#059669" font-size="13" font-style="italic" font-weight="bold">B(r) = μ₀ I / (2πr)</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche 1 — Électrostatique', items: [['Loi de Coulomb', 'F = (1/4πε₀)·(q₁q₂/r²) u'], ['Théorème de Gauss', '∬ E·dS = Q_int / ε₀'], ['Relation E et V', 'E = −grad(V)']] },
+          { title: 'Fiche 2 — Magnétostatique', items: [['Fil infini', 'B = μ₀I / (2πr)'], ['Solénoïde infini', 'B = μ₀ n I'], ['Flux de B (surface fermée)', '∯ B·dS = 0']] }
+        ],
+        exercises: [
+          {
+            title: 'TD 1 : Sphère uniformément chargée en volume',
+            difficulty: 'Examen',
+            statement: 'Une sphère de centre O et de rayon R porte une densité volumique de charge ρ constante. Déterminer E(r) et V(r) dans tout l’espace.',
+            hint: 'Utilisez le théorème de Gauss sur une sphère de rayon r, puis intégrez E = -dV/dr avec continuité de V en r = R.',
+            solution: '1) Symétrie sphérique ⇒ E = E(r) u_r.\n2) Pour r < R : Q_int = ρ(4/3)πr³ ⇒ E(r) = ρr/(3ε₀).\n3) Pour r > R : Q_int = ρ(4/3)πR³ ⇒ E(r) = ρR³/(3ε₀r²).\n4) Potentiel (V(∞)=0) : pour r > R, V(r) = ρR³/(3ε₀r) ; pour r < R, V(r) = (ρ/6ε₀)(3R² - r²).'
+          },
+          {
+            title: 'TD 2 : Champ magnétique d’un fil cylindrique épais',
+            difficulty: 'Moyen',
+            statement: 'Un fil cylindrique infini de rayon R est parcouru par un courant I uniforme. Calculer B(r) pour r < R et r > R.',
+            hint: 'Appliquez le théorème d’Ampère sur un cercle d’axe Oz et de rayon r.',
+            solution: '• Pour r < R : I_enlacé = I·(r²/R²) ⇒ B(r) = (μ₀ I r) / (2πR²).\n• Pour r > R : I_enlacé = I ⇒ B(r) = (μ₀ I) / (2πr).'
+          }
+        ],
+        qcms: [
+          { question: 'Le théorème de Gauss relie le flux du champ E à :', options: ['La charge extérieure', 'Q_int / ε₀', 'Le potentiel V', 'μ₀·I'], correctIndex: 1, note: 'التدفق عبر سطح مغلق يساوي مجموع الشحن الداخلية مقسوم على ε₀.' },
+          { question: 'Le flux du champ magnétique B à travers une surface fermée est :', options: ['μ₀I', 'Positif', 'Toujours nul (0)', 'Infini'], correctIndex: 2, note: 'div(B) = 0 ⇒ لا توجد شحنات مغناطيسية منفردة.' }
+        ]
+      },
+      {
+        id: 'optique-geo',
+        code: 'PHY S2 • M2',
+        category: 'physics',
+        icon: '🔬',
+        title: 'Optique Géométrique',
+        subtitle: 'قوانين سنيل-ديكارت، الموشور، المرايا الكروية، العدسات الرقيقة',
+        chapters: [
+          {
+            id: 'opt-ch1',
+            number: 'Chapitre 1',
+            title: 'Lois de Snell-Descartes, Réflexion totale & Prisme',
+            sections: [
+              {
+                heading: 'I. Réfraction et réflexion',
+                subsections: [
+                  {
+                    sub: '1. Lois de Snell-Descartes',
+                    text: 'À la traversée d’un dioptre séparant deux milieux d’indices n₁ et n₂, le rayon incident, la normale et le rayon réfracté sont coplanaires.',
+                    callout: { type: 'law', title: 'Relation de Descartes', body: 'n₁ · sin(i₁) = n₂ · sin(i₂)' }
+                  },
+                  {
+                    sub: '2. Angle limite & réflexion totale',
+                    text: 'Si n₁ > n₂, il existe un angle limite i_lim tel que sin(i_lim) = n₂ / n₁. Pour i₁ > i_lim, il y a réflexion totale.',
+                    callout: { type: 'note', title: 'Remarque du Prof', body: 'الانعكاس الكلي (réflexion totale) مستحيل يوقع إلا كان الشعاع جاي من وسط أقل انكسار (n₁ < n₂)!' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 155" class="w-full h-auto max-h-48">
+                <rect x="6" y="6" width="448" height="143" rx="16" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
+                <line x1="25" y1="78" x2="435" y2="78" stroke="#0f172a" stroke-width="2"/>
+                <line x1="230" y1="18" x2="230" y2="138" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <line x1="120" y1="22" x2="230" y2="78" stroke="#4f46e5" stroke-width="3"/>
+                <line x1="230" y1="78" x2="320" y2="134" stroke="#059669" stroke-width="3"/>
+                <text x="50" y="55" fill="#1e293b" font-size="12" font-weight="bold">Milieu n₁</text>
+                <text x="50" y="108" fill="#1e293b" font-size="12" font-weight="bold">Milieu n₂</text>
+                <text x="240" y="45" fill="#4f46e5" font-size="11" font-weight="bold">i₁</text>
+                <text x="242" y="118" fill="#059669" font-size="11" font-weight="bold">i₂</text>
+              </svg>
+            `
+          },
+          {
+            id: 'opt-ch2',
+            number: 'Chapitre 2',
+            title: 'Lentilles minces & Construction d’images',
+            sections: [
+              {
+                heading: 'I. Relations de conjugaison et grandissement',
+                subsections: [
+                  {
+                    sub: '1. Formule de Descartes (origine au centre O)',
+                    text: 'Valable dans les conditions de Gauss (rayons paraxiaux).',
+                    callout: { type: 'theorem', title: 'Conjugaison & Vergence', body: '1/OA’ − 1/OA = 1/f’ = C (en δ)   •   γ = A’B’/AB = OA’/OA' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 150" class="w-full h-auto max-h-48">
+                <rect x="6" y="6" width="448" height="138" rx="16" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
+                <line x1="25" y1="75" x2="435" y2="75" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <line x1="230" y1="20" x2="230" y2="130" stroke="#059669" stroke-width="3.5"/>
+                <path d="M223 28 L230 18 L237 28 M223 122 L230 132 L237 122" fill="none" stroke="#059669" stroke-width="2.5"/>
+                <line x1="65" y1="42" x2="230" y2="42" stroke="#4f46e5" stroke-width="2.5"/>
+                <line x1="230" y1="42" x2="390" y2="108" stroke="#4f46e5" stroke-width="2.5"/>
+                <circle cx="310" cy="75" r="4" fill="#ef4444"/>
+                <text x="310" y="64" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="bold">F’</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche — Optique Géométrique', items: [['Snell-Descartes', 'n₁ sin(i₁) = n₂ sin(i₂)'], ['Conjugaison', '1/OA’ − 1/OA = 1/f’'], ['Grandissement', 'γ = OA’ / OA']] }
+        ],
+        exercises: [
+          {
+            title: 'TD 1 : Position et nature de l’image',
+            difficulty: 'Facile',
+            statement: 'Un objet AB est placé à 20 cm devant une lentille convergente de focale f’ = 10 cm. Trouver OA’ et γ.',
+            hint: 'Attention au signe algébrique : OA = -20 cm.',
+            solution: '1/OA’ = 1/f’ + 1/OA = 1/10 - 1/20 = 1/20 ⇒ OA’ = +20 cm (réelle).\nγ = OA’/OA = -1 (image renversée de même taille).'
+          }
+        ],
+        qcms: [
+          { question: 'La vergence C d’une lentille convergente est :', options: ['Négative', 'Positive', 'Nulle', 'Imaginaire'], correctIndex: 1, note: 'العدسة المجمعة: f’ > 0 و C = 1/f’ > 0.' }
+        ]
+      },
+      {
+        id: 'analyse-2',
+        code: 'MATH S2 • M3',
+        category: 'math',
+        icon: '∫',
+        title: 'Analyse 2',
+        subtitle: 'التكاملات، المعادلات التفاضلية، تطوير تايلور وماكلوران (DL)',
+        chapters: [
+          {
+            id: 'ana-ch1',
+            number: 'Chapitre 1',
+            title: 'Intégrales de Riemann & Méthodes de calcul',
+            sections: [
+              {
+                heading: 'I. Techniques d’intégration',
+                subsections: [
+                  {
+                    sub: '1. Intégration par parties (IPP)',
+                    text: 'Pour u et v de classe C¹ sur [a, b] :',
+                    callout: { type: 'theorem', title: 'Formule d’IPP', body: '∫ₐᵇ u(x) v’(x) dx = [u(x) v(x)]ₐᵇ − ∫ₐᵇ u’(x) v(x) dx' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 145" class="w-full h-auto max-h-44">
+                <rect x="6" y="6" width="448" height="133" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
+                <path d="M55 112 Q 160 22, 275 68 T 395 30 L 395 112 Z" fill="#3b82f6" opacity="0.22"/>
+                <path d="M55 112 Q 160 22, 275 68 T 395 30" fill="none" stroke="#2563eb" stroke-width="3"/>
+                <line x1="40" y1="112" x2="415" y2="112" stroke="#0f172a" stroke-width="2"/>
+                <text x="225" y="96" text-anchor="middle" fill="#1e3a8a" font-size="13" font-style="italic" font-weight="bold">Aire = ∫ₐᵇ f(x) dx</text>
+              </svg>
+            `
+          },
+          {
+            id: 'ana-ch2',
+            number: 'Chapitre 2',
+            title: 'Développements limités & Équations différentielles',
+            sections: [
+              {
+                heading: 'I. DL usuels au voisinage de 0',
+                subsections: [
+                  {
+                    sub: '1. Formule de Taylor-Young',
+                    text: 'Permet de remplacer une fonction complexe par un polynôme au voisinage de 0.',
+                    callout: { type: 'law', title: 'DL fondamentaux', body: 'eˣ = 1 + x + x²/2! + o(x²)  •  sin(x) = x − x³/6 + o(x³)  •  cos(x) = 1 − x²/2 + o(x²)' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 120" class="w-full h-auto max-h-40">
+                <rect x="6" y="6" width="448" height="108" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
+                <text x="230" y="65" text-anchor="middle" fill="#1d4ed8" font-size="14" font-style="italic" font-weight="bold">y’’ + a y’ + b y = f(x)  ⇒  y = y_h + y_p</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche — Analyse 2', items: [['IPP', '∫ u·v’ = [u·v] − ∫ u’·v'], ['eˣ en 0', '1 + x + x²/2! + o(x²)'], ['Solution EDO', 'y = y_homogène + y_particulière']] }
+        ],
+        exercises: [
+          {
+            title: 'TD 1 : Calcul de ∫ x·eˣ dx',
+            difficulty: 'Facile',
+            statement: 'Calculer ∫ x·eˣ dx en utilisant la méthode d’intégration par parties.',
+            hint: 'Posez u = x et v’ = eˣ.',
+            solution: 'u = x ⇒ u’ = 1 ; v’ = eˣ ⇒ v = eˣ.\n∫ x·eˣ dx = x·eˣ − ∫ eˣ dx = (x − 1)eˣ + C.'
+          }
+        ],
+        qcms: [
+          { question: 'Le DL à l’ordre 2 de cos(x) en 0 est :', options: ['1 + x²/2', '1 − x²/2', 'x − x²/2', '1 − x'], correctIndex: 1, note: 'cos(x) دالة زوجية، إذن نشرها يضم فقط الأسس الزوجية.' }
+        ]
+      },
+      {
+        id: 'algebre-2',
+        code: 'MATH S2 • M4',
+        category: 'math',
+        icon: '📐',
+        title: 'Algèbre 2',
+        subtitle: 'الفضاءات الشعاعية، التطبيقات الخطية، المصفوفات، القيم والأشعة الذاتية',
+        chapters: [
+          {
+            id: 'alg-ch1',
+            number: 'Chapitre 1',
+            title: 'Espaces vectoriels & Applications linéaires',
+            sections: [
+              {
+                heading: 'I. Noyau, Image et Théorème du rang',
+                subsections: [
+                  {
+                    sub: '1. Théorème du rang',
+                    text: 'Pour toute application linéaire f : E → F avec dim(E) finie :',
+                    callout: { type: 'theorem', title: 'Théorème du rang', body: 'dim(E) = dim(Ker f) + dim(Im f)' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 135" class="w-full h-auto max-h-44">
+                <rect x="6" y="6" width="448" height="123" rx="16" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2"/>
+                <rect x="55" y="38" width="110" height="58" rx="12" fill="#7c3aed"/>
+                <text x="110" y="72" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">E (Départ)</text>
+                <line x1="172" y1="67" x2="282" y2="67" stroke="#4f46e5" stroke-width="3"/>
+                <text x="227" y="56" text-anchor="middle" fill="#4f46e5" font-size="12" font-weight="bold">f (Matrice A)</text>
+                <rect x="290" y="38" width="115" height="58" rx="12" fill="#10b981"/>
+                <text x="347" y="72" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">F (Arrivée)</text>
+              </svg>
+            `
+          },
+          {
+            id: 'alg-ch2',
+            number: 'Chapitre 2',
+            title: 'Déterminants & Diagonalisation',
+            sections: [
+              {
+                heading: 'I. Valeurs propres & vecteurs propres',
+                subsections: [
+                  {
+                    sub: '1. Polynôme caractéristique',
+                    text: 'Les valeurs propres λ de A sont les racines du polynôme caractéristique.',
+                    callout: { type: 'law', title: 'Équation caractéristique', body: 'P_A(λ) = det(A − λI) = 0' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 115" class="w-full h-auto max-h-36">
+                <rect x="6" y="6" width="448" height="103" rx="16" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2"/>
+                <text x="230" y="62" text-anchor="middle" fill="#5b21b6" font-size="14" font-style="italic" font-weight="bold">A = P · D · P⁻¹   (si det(P) ≠ 0)</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche — Algèbre 2', items: [['Rang', 'dim(E) = dim(Ker f) + dim(Im f)'], ['Inversibilité', 'det(A) ≠ 0'], ['Valeurs propres', 'det(A − λI) = 0']] }
+        ],
+        exercises: [
+          {
+            title: 'TD 1 : Calcul de déterminant 2×2',
+            difficulty: 'Facile',
+            statement: 'Calculer det(A) pour A = [[3, 1], [2, 4]]. Est-elle inversible ?',
+            hint: 'det([[a,b],[c,d]]) = ad - bc.',
+            solution: 'det(A) = (3×4) − (1×2) = 10 ≠ 0 ⇒ Oui, A est inversible.'
+          }
+        ],
+        qcms: [
+          { question: 'A est inversible si et seulement si :', options: ['det(A) = 0', 'det(A) ≠ 0', 'Tr(A) = 0', 'A est symétrique'], correctIndex: 1, note: 'المصفوفة قابلة للعكس فقط إذا كان محددها غير منعدم.' }
+        ]
+      },
+      {
+        id: 'thermo-2',
+        code: 'PHY S2 • M5',
+        category: 'physics',
+        icon: '🔥',
+        title: 'Thermodynamique 2',
+        subtitle: 'المبدأ الثاني، الإنتروبي، الآلات الحرارية ودورة كارنو',
+        chapters: [
+          {
+            id: 'th-ch1',
+            number: 'Chapitre 1',
+            title: 'Second principe & Entropie S',
+            sections: [
+              {
+                heading: 'I. Bilan entropique',
+                subsections: [
+                  {
+                    sub: '1. Formule fondamentale',
+                    text: 'Pour toute transformation, la variation d’entropie se décompose en entropie échangée et créée.',
+                    callout: { type: 'theorem', title: 'Second Principe', body: 'ΔS = S_éch + S_créée   avec   S_créée ≥ 0' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 135" class="w-full h-auto max-h-44">
+                <rect x="6" y="6" width="448" height="123" rx="16" fill="#fff1f2" stroke="#fecdd3" stroke-width="2"/>
+                <rect x="45" y="42" width="95" height="52" rx="10" fill="#e11d48"/>
+                <text x="92" y="73" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Source Tc</text>
+                <circle cx="230" cy="68" r="30" fill="#0f172a"/>
+                <text x="230" y="72" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Moteur</text>
+                <rect x="320" y="42" width="95" height="52" rx="10" fill="#0284c7"/>
+                <text x="367" y="73" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Source Tf</text>
+                <line x1="140" y1="68" x2="200" y2="68" stroke="#e11d48" stroke-width="3"/>
+                <line x1="260" y1="68" x2="320" y2="68" stroke="#0284c7" stroke-width="3"/>
+              </svg>
+            `
+          },
+          {
+            id: 'th-ch2',
+            number: 'Chapitre 2',
+            title: 'Machines thermiques & Cycle de Carnot',
+            sections: [
+              {
+                heading: 'I. Rendement d’un moteur ditherme',
+                subsections: [
+                  {
+                    sub: '1. Rendement maximal de Carnot',
+                    text: 'Exprimé avec les températures absolues en Kelvin (K).',
+                    callout: { type: 'law', title: 'Rendement de Carnot', body: 'η_max = 1 − (T_f / T_c)' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 120" class="w-full h-auto max-h-40">
+                <rect x="6" y="6" width="448" height="108" rx="16" fill="#fff1f2" stroke="#fecdd3" stroke-width="2"/>
+                <text x="230" y="64" text-anchor="middle" fill="#be123c" font-size="14" font-style="italic" font-weight="bold">η_moteur = −W / Q_c ≤ 1 − T_f / T_c</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche — Thermo 2', items: [['Entropie', 'ΔS = S_éch + S_créée ≥ S_éch'], ['Carnot', 'η_max = 1 − T_f / T_c'], ['Kelvin', 'T(K) = t(°C) + 273.15']] }
+        ],
+        exercises: [
+          {
+            title: 'TD 1 : Rendement d’un moteur de Carnot',
+            difficulty: 'Facile',
+            statement: 'Un moteur fonctionne entre T_c = 600 K et T_f = 300 K. Calculer son rendement maximal.',
+            hint: 'Appliquez directement η = 1 - T_f / T_c.',
+            solution: 'η_max = 1 − 300/600 = 0,5 = 50%.'
+          }
+        ],
+        qcms: [
+          { question: 'Dans une transformation irréversible, S_créée est :', options: ['Nulle', 'Négative', 'Strictement positive', 'Infinie'], correctIndex: 2, note: 'التحول الحقيقي غير العكوس ينتج دائماً إنتروبي موجبة.' }
+        ]
+      },
+      {
+        id: 'langues-meth',
+        code: 'LANG S2 • M6',
+        category: 'other',
+        icon: '🌐',
+        title: 'Langues & Méthodologie',
+        subtitle: 'Français scientifique, English for Physics & Soft Skills',
+        chapters: [
+          {
+            id: 'lang-ch1',
+            number: 'Chapitre 1',
+            title: 'Rédaction scientifique & Connecteurs logiques',
+            sections: [
+              {
+                heading: 'I. Structure d’un rapport universitaire',
+                subsections: [
+                  {
+                    sub: '1. Les parties essentielles',
+                    text: 'Un bon rapport scientifique suit une progression logique : Introduction → Méthodologie → Résultats → Discussion → Conclusion.',
+                    callout: { type: 'note', title: 'Conseil', body: 'استعمل روابط منطقية واضحة مثل : d’abord, ensuite, par conséquent, en revanche.' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 115" class="w-full h-auto max-h-36">
+                <rect x="6" y="6" width="448" height="103" rx="16" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
+                <text x="230" y="62" text-anchor="middle" fill="#92400e" font-size="13" font-weight="bold">Introduction → Développement → Conclusion</text>
+              </svg>
+            `
+          },
+          {
+            id: 'lang-ch2',
+            number: 'Chapitre 2',
+            title: 'English for Physics — Essential Vocabulary',
+            sections: [
+              {
+                heading: 'I. Core terms',
+                subsections: [
+                  {
+                    sub: '1. Glossary',
+                    text: 'Electric field (Champ électrique) • Magnetic flux (Flux magnétique) • Focal length (Distance focale) • Eigenvalue (Valeur propre).',
+                    callout: { type: 'definition', title: 'Tip', body: 'Keep a small notebook with French–English–Arabic pairs for exam terms.' }
+                  }
+                ]
+              }
+            ],
+            diagramSvg: `
+              <svg viewBox="0 0 460 110" class="w-full h-auto max-h-36">
+                <rect x="6" y="6" width="448" height="98" rx="16" fill="#fffbeb" stroke="#fde68a" stroke-width="2"/>
+                <text x="230" y="60" text-anchor="middle" fill="#b45309" font-size="13" font-weight="bold">FR ↔ EN ↔ AR Scientific Glossary</text>
+              </svg>
+            `
+          }
+        ],
+        summaries: [
+          { title: 'Fiche — Langues', items: [['Conséquence', 'donc, par conséquent'], ['Opposition', 'mais, en revanche'], ['Electric field', 'Champ électrique']] }
+        ],
+        exercises: [
+          {
+            title: 'Exercice : Connecteurs logiques',
+            difficulty: 'Facile',
+            statement: 'Complétez : "L’expérience a réussi, ... nous passons à l’analyse."',
+            hint: 'Cherchez un connecteur de conséquence.',
+            solution: 'Réponse : "donc" ou "par conséquent".'
+          }
+        ],
+        qcms: [
+          { question: '« Flux magnétique » en anglais se dit :', options: ['Magnetic flux', 'Electric field', 'Lens power', 'Heat wave'], correctIndex: 0, note: 'Magnetic flux = Flux magnétique.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'ucd_phys_s2_pdf_v2';
+    const FAV_KEY = 'ucd_phys_s2_favs_v2';
+    const PROG_KEY = 'ucd_phys_s2_prog_v2';
+
+    let modules = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return structuredClone(DEFAULT_MODULES);
+    })();
+    let favorites = (() => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return JSON.parse('[]'); } })();
+    let progressMap = (() => { try { return JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); } catch (e) { return JSON.parse('{}'); } })();
+    let currentUser = null;
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let selectedModuleId = null;
+    let selectedChapterIdx = 0;
+    let selectedTab = 'lessons';
+    let authMode = 'login';
+
+    function saveModules() { localStorage.setItem(STORAGE_KEY, JSON.stringify(modules)); }
+    function isAdmin() { return currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase(); }
+
+    // =========================================================================
+    // 4. UI HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-bold fade-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function confirmDialog(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        const c = document.getElementById('confirm-cancel');
+        const o = document.getElementById('confirm-ok');
+        const close = (v) => { modal.classList.add('hidden'); c.onclick = null; o.onclick = null; resolve(v); };
+        c.onclick = () => close(false);
+        o.onclick = () => close(true);
+      });
+    }
+
+    function showView(viewId) {
+      ['home-view', 'module-view', 'admin-view'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Theme
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      iconSun.classList.toggle('hidden', !isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+    }
+    if (localStorage.getItem('ucd_theme') === 'dark' || (!localStorage.getItem('ucd_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    syncThemeIcons();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ucd_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      syncThemeIcons();
+    });
+
+    // =========================================================================
+    // 5. AUTHENTICATION
+    // =========================================================================
+    function updateAuthUI() {
+      const authBtn = document.getElementById('nav-auth-btn');
+      const logoutBtn = document.getElementById('nav-logout-btn');
+      const adminBtn = document.getElementById('nav-admin-btn');
+      if (currentUser) {
+        authBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden'); logoutBtn.classList.add('inline-flex');
+        document.getElementById('nav-user-label').textContent = currentUser.email.split('@')[0];
+        adminBtn.classList.toggle('hidden', !isAdmin());
+        if (isAdmin()) adminBtn.classList.add('inline-flex'); else adminBtn.classList.remove('inline-flex');
+      } else {
+        authBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden'); logoutBtn.classList.remove('inline-flex');
+        adminBtn.classList.add('hidden'); adminBtn.classList.remove('inline-flex');
+      }
+    }
+    if (auth) onAuthStateChanged(auth, (u) => { currentUser = u; updateAuthUI(); });
+
+    const authModal = document.getElementById('auth-modal');
+    document.getElementById('nav-auth-btn').addEventListener('click', () => authModal.classList.remove('hidden'));
+    document.getElementById('close-auth-modal').addEventListener('click', () => authModal.classList.add('hidden'));
+
+    document.getElementById('auth-tab-login').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('auth-tab-login').className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+      document.getElementById('auth-tab-register').className = 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400';
+      document.getElementById('auth-submit-btn').textContent = 'دخول';
+    });
+    document.getElementById('auth-tab-register').addEventListener('click', () => {
+      authMode = 'register';
+      document.getElementById('auth-tab-register').className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+      document.getElementById('auth-tab-login').className = 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400';
+      document.getElementById('auth-submit-btn').textContent = 'إنشاء الحساب';
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (auth) {
+        try {
+          if (authMode === 'login') await signInWithEmailAndPassword(auth, email, password);
+          else await createUserWithEmailAndPassword(auth, email, password);
+          authModal.classList.add('hidden');
+          showToast(isAdmin() ? 'مرحباً بالأدمن!' : 'تم تسجيل الدخول بنجاح');
+        } catch (err) {
+          showToast('خطأ في البريد الإلكتروني أو كلمة السر', 'error');
+        }
+      } else {
+        currentUser = { email };
+        updateAuthUI();
+        authModal.classList.add('hidden');
+        showToast(isAdmin() ? 'مرحباً بالأدمن (وضع محلي)!' : 'تم تسجيل الدخول (وضع محلي)');
+      }
+    });
+
+    document.getElementById('google-signin-btn').addEventListener('click', async () => {
+      if (auth) {
+        try {
+          await signInWithPopup(auth, new GoogleAuthProvider());
+          authModal.classList.add('hidden');
+          showToast('تم تسجيل الدخول عبر Google');
+        } catch (err) { showToast('تعذر تسجيل الدخول عبر Google', 'error'); }
+      } else {
+        showToast('أضف مفاتيح Firebase في الكود لتفعيل Google Sign-In', 'info');
+      }
+    });
+
+    document.getElementById('nav-logout-btn').addEventListener('click', async () => {
+      if (auth) await signOut(auth);
+      currentUser = null;
+      updateAuthUI();
+      showView('home-view');
+      showToast('تم تسجيل الخروج', 'info');
+    });
+
+    // =========================================================================
+    // 6. HOME VIEW RENDERING
+    // =========================================================================
+    function updateStats() {
+      document.getElementById('stat-modules-count').textContent = modules.length;
+      document.getElementById('stat-favorites-count').textContent = favorites.length;
+      const pct = modules.length ? Math.min(100, Math.round((Object.keys(progressMap).length / modules.length) * 100)) : 0;
+      document.getElementById('global-progress-pct').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderModulesGrid() {
+      updateStats();
+      const grid = document.getElementById('modules-grid');
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = modules.filter((m) => {
+        if (activeFilter === 'physics' && m.category !== 'physics') return false;
+        if (activeFilter === 'math' && m.category !== 'math') return false;
+        if (activeFilter === 'favorites' && !favorites.includes(m.id)) return false;
+        if (!q) return true;
+        return [m.title, m.subtitle, m.code, ...(m.chapters || []).map((c) => c.title)].join(' ').toLowerCase().includes(q);
+      });
+      document.getElementById('search-results-label').textContent = q ? `نتائج البحث: ${filtered.length}` : '';
+
+      grid.innerHTML = '';
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-12 text-center text-slate-500 font-bold">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+
+      filtered.forEach((m) => {
+        const isFav = favorites.includes(m.id);
+        const card = document.createElement('div');
+        card.className = 'tap-btn bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-3xl p-5 shadow-sm flex flex-col justify-between gap-4 cursor-pointer';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center text-2xl">${m.icon || '📘'}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ltr">${m.code}</span>
+                ${isFav ? '<span class="text-amber-500 text-base">★</span>' : ''}
+              </div>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white ltr text-right leading-snug">${m.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${m.subtitle}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span>${(m.chapters || []).length} فصول PDF • ${(m.exercises || []).length} TD • ${(m.qcms || []).length} QCM</span>
+            <span class="text-indigo-600 dark:text-indigo-400">دخول ←</span>
+          </div>
+        `;
+        card.addEventListener('click', () => openModule(m.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      document.getElementById('global-search-desktop').value = val;
+      document.getElementById('global-search-mobile').value = val;
+      showView('home-view');
+      renderModulesGrid();
+    }
+    document.getElementById('global-search-desktop').addEventListener('input', (e) => handleSearch(e.target.value));
+    document.getElementById('global-search-mobile').addEventListener('input', (e) => handleSearch(e.target.value));
+
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-pill').forEach((b) => {
+          b.className = b.dataset.filter === activeFilter
+            ? 'filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm'
+            : 'filter-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800';
+        });
+        renderModulesGrid();
+      });
+    });
+
+    // =========================================================================
+    // 7. MODULE VIEW (PDF-STYLE COURSES, SUMMARIES, SCHEMAS, TD, QCM)
+    // =========================================================================
+    function openModule(modId) {
+      selectedModuleId = modId;
+      selectedChapterIdx = 0;
+      selectedTab = 'lessons';
+      const mod = modules.find((m) => m.id === modId);
+      if (!mod) return;
+      progressMap[modId] = true;
+      localStorage.setItem(PROG_KEY, JSON.stringify(progressMap));
+
+      document.getElementById('mod-detail-badge').textContent = mod.code;
+      document.getElementById('mod-detail-title').textContent = `${mod.icon || ''} ${mod.title}`;
+      document.getElementById('mod-detail-subtitle').textContent = mod.subtitle;
+      syncFavBtn();
+      syncModTabs();
+      renderModContent();
+      showView('module-view');
+    }
+
+    function syncFavBtn() {
+      const isFav = favorites.includes(selectedModuleId);
+      document.getElementById('mod-fav-icon').textContent = isFav ? '★' : '☆';
+    }
+    document.getElementById('mod-fav-btn').addEventListener('click', () => {
+      if (!selectedModuleId) return;
+      if (favorites.includes(selectedModuleId)) favorites = favorites.filter((id) => id !== selectedModuleId);
+      else favorites.push(selectedModuleId);
+      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      syncFavBtn();
+      updateStats();
+    });
+
+    document.getElementById('print-pdf-btn').addEventListener('click', () => window.print());
+
+    function syncModTabs() {
+      document.querySelectorAll('.mod-tab-btn').forEach((btn) => {
+        btn.className = btn.dataset.tab === selectedTab
+          ? 'mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm'
+          : 'mod-tab-btn tap-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+    }
+    const U='https://dspace.ummto.dz/bitstreams/', A='https://dspace.univ-annaba.dz//bitstreams/', X='http://exo7.emath.fr/cours/';
+    const um=['Électricité et optique géométrique : cours + exercices corrigés (Univ. Tizi-Ouzou)', U+'ad2f51ff-23fb-48c8-9d7d-215c7a236c1c/download'];
+    const an=['Algèbre et analyse : rappels + exercices corrigés (Univ. Annaba)', A+'8853b74c-b026-4864-8968-6bd43da22351/download'];
+    const RESOURCES={
+      'electro-magneto':[um,['Électricité et magnétisme : TD corrigés (Univ. Laghouat)','https://dspace.lagh-univ.dz/bitstreams/6a3036b8-7b40-4133-8f50-c900f051a1ac/download'],['Électromagnétisme : cours + exercices corrigés (J.-M. Malherbe)','https://hal.archives-ouvertes.fr/cel-01458369/file/Cours_CPES2_Malherbe_2019.pdf']],
+      'optique-geo':[um,['Cours d’optique géométrique (femto-physique)','https://femto-physique.fr/optique/']],
+      'analyse-2':[['Livre d’analyse (Exo7)',X+'livre-analyse-1.pdf'],an,['Maths 2 : cours + exercices corrigés (Univ. Oran 2)','https://ds.univ-oran2.dz:8443/bitstream/123456789/4716/1/poly%2009-02-2022.pdf']],
+      'algebre-2':[['Livre d’algèbre (Exo7)',X+'livre-algebre-1.pdf'],['Diagonalisation (Exo7)',X+'ch_diagon.pdf'],an],
+      'thermo-2':[['Thermodynamique : cours + exercices corrigés (Univ. Annaba)',A+'986b97e0-085c-40d6-a513-fd5fe4724b28/download'],['Thermodynamique : résumé + exercices corrigés (Univ. Tizi-Ouzou)',U+'c3552b9b-921a-49a1-ae87-7240c478029e/download']]
+    };
+    const pdfTab=document.querySelector('.mod-tab-btn').cloneNode(false);
+    pdfTab.dataset.tab='pdf'; pdfTab.textContent='📥 PDF والحلول';
+    document.querySelector('.mod-tab-btn').parentNode.appendChild(pdfTab);
+    let reopen=[], wasDark=false;
+    addEventListener('beforeprint',()=>{ reopen=[...document.querySelectorAll('#mod-tab-content details:not([open])')]; reopen.forEach(d=>d.open=true); wasDark=document.documentElement.classList.contains('dark'); document.documentElement.classList.remove('dark'); });
+    addEventListener('afterprint',()=>{ reopen.forEach(d=>d.open=false); if(wasDark) document.documentElement.classList.add('dark'); });
+
+    document.querySelectorAll('.mod-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { selectedTab = btn.dataset.tab; syncModTabs(); renderModContent(); });
+    });
+
+    const CALLOUT_STYLES = {
+      definition: 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-100',
+      theorem: 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100',
+      law: 'border-blue-500 bg-blue-50/80 dark:bg-blue-950/40 text-blue-950 dark:text-blue-100',
+      note: 'border-amber-500 bg-amber-50/80 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100',
+      example: 'border-violet-500 bg-violet-50/80 dark:bg-violet-950/40 text-violet-950 dark:text-violet-100'
+    };
+
+    function renderModContent() {
+      const mod = modules.find((m) => m.id === selectedModuleId);
+      const box = document.getElementById('mod-tab-content');
+      if (!mod) return;
+
+      if (selectedTab === 'lessons') {
+        const chs = mod.chapters || [];
+        if (!chs.length) { box.innerHTML = '<p class="text-center text-slate-400 py-10">لا توجد فصول مضافة بعد.</p>'; return; }
+        const ch = chs[selectedChapterIdx] || chs[0];
+
+        const pillsHtml = chs.map((c, idx) => `
+          <button data-chidx="${idx}" type="button" class="ch-pill tap-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${idx === selectedChapterIdx ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+            ${c.number} : ${c.title}
+          </button>
+        `).join('');
+
+        const sectionsHtml = (ch.sections || []).map((sec) => `
+          <div class="space-y-4 print-break">
+            <h4 class="text-lg sm:text-xl font-black text-indigo-800 dark:text-indigo-300 border-b-2 border-indigo-100 dark:border-indigo-900 pb-2 ltr text-left">
+              ${sec.heading}
+            </h4>
+            ${(sec.subsections || []).map((sub) => `
+              <div class="space-y-2.5 pl-1 sm:pl-3 ltr text-left">
+                <h5 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${sub.sub}</h5>
+                ${sub.text ? `<p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-math">${sub.text}</p>` : ''}
+                ${sub.points ? `<ul class="space-y-1 pl-5 list-none text-sm text-slate-700 dark:text-slate-300">${sub.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+                ${sub.callout ? `
+                  <div class="mt-2 p-4 rounded-xl border-l-4 ${CALLOUT_STYLES[sub.callout.type] || CALLOUT_STYLES.definition}">
+                    <p class="text-xs font-extrabold uppercase tracking-wider mb-1 opacity-80">${sub.callout.title}</p>
+                    <p class="text-sm sm:text-base font-bold math-formula whitespace-pre-line">${sub.callout.body}</p>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `).join('');
+
+        box.innerHTML = `
+          <div class="flex overflow-x-auto gap-2 pb-1 no-print">${pillsHtml}</div>
+          <article class="pdf-paper bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 space-y-7 max-w-4xl mx-auto">
+            <div class="border-b-2 border-slate-900 dark:border-slate-700 pb-4 flex flex-wrap items-end justify-between gap-3 ltr text-left">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">FS UCD El Jadida • ${mod.code} • Polycopié de Cours</p>
+                <h3 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">${ch.number} : ${ch.title}</h3>
+              </div>
+              <span class="text-xs font-bold text-slate-400">By ALI EZ-ZAHIR</span>
+            </div>
+
+            ${ch.diagramSvg ? `<div class="print-break py-2 flex justify-center">${ch.diagramSvg}</div>` : ''}
+            ${sectionsHtml}
+          </article>
+        `;
+
+        box.querySelectorAll('.ch-pill').forEach((btn) => {
+          btn.addEventListener('click', () => { selectedChapterIdx = Number(btn.dataset.chidx); renderModContent(); });
+        });
+      }
+
+      if (selectedTab === 'pdf') {
+        const list = RESOURCES[mod.id] || [];
+        box.innerHTML = list.length ? '<p class="text-xs text-slate-500 mb-3">مصادر خارجية مجانية من مواقع أصحابها (ماشي دروس أساتذة UCD).</p>' + list.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener" class="tap-btn block mb-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold ltr text-left">📄 ${t}</a>`).join('') : '<p class="text-center text-slate-400 py-10">مازال ما كايناش ملفات لهاد المادة.</p>';
+      }
+
+      if (selectedTab === 'summaries') {
+        const list = mod.summaries || [];
+        box.innerHTML = list.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.map((s) => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-indigo-700 dark:text-indigo-300 ltr text-left">${s.title}</h3>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${(s.items || []).map(([k, v]) => `
+                <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 ltr text-left">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${k}</span>
+                  <span class="text-sm font-bold math-formula text-slate-900 dark:text-white">${v}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}</div>` : '<p class="text-center text-slate-400 py-10">لا توجد ملخصات بعد.</p>';
+      }
+
+      if (selectedTab === 'diagrams') {
+        const chs = (mod.chapters || []).filter((c) => c.diagramSvg);
+        box.innerHTML = chs.length ? `<div class="grid grid-cols-1 gap-5">${chs.map((c) => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white ltr text-left">${c.number} : ${c.title}</h3>
+            <div class="flex justify-center">${c.diagramSvg}</div>
+          </div>
+        `).join('')}</div>` : '<p class="text-center text-slate-400 py-10">لا توجد خطاطات بعد.</p>';
+      }
+
+      if (selectedTab === 'exercises') {
+        const list = mod.exercises || [];
+        const diffColor = {
+          Facile: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+          Moyen: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
+          Examen: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+        };
+        box.innerHTML = list.length ? list.map((ex) => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-slate-900 dark:text-white ltr text-left">${ex.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${diffColor[ex.difficulty] || diffColor.Moyen}">${ex.difficulty || 'TD'}</span>
+            </div>
+            <p class="text-sm text-slate-700 dark:text-slate-300 ltr text-left leading-relaxed">${ex.statement}</p>
+            ${ex.hint ? `
+              <details class="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-3">
+                <summary class="cursor-pointer font-bold text-xs text-amber-800 dark:text-amber-300">💡 تلميح (Indice)</summary>
+                <p class="mt-2 text-xs text-slate-700 dark:text-slate-200 ltr text-left">${ex.hint}</p>
+              </details>
+            ` : ''}
+            <details class="group bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4">
+              <summary class="cursor-pointer font-bold text-sm text-emerald-800 dark:text-emerald-300 list-none flex items-center justify-between">
+                <span>إظهار الحل المفصل (Corrigé étape par étape)</span>
+                <span class="group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <p class="mt-3 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed ltr text-left math-formula">${ex.solution}</p>
+            </details>
+          </div>
+        `).join('') : '<p class="text-center text-slate-400 py-10">لا توجد تمارين بعد.</p>';
+      }
+
+      if (selectedTab === 'exams') {
+        const list = mod.qcms || [];
+        if (!list.length) { box.innerHTML = '<p class="text-center text-slate-400 py-10">لا توجد أسئلة QCM بعد.</p>'; return; }
+        box.innerHTML = '';
+        list.forEach((q, qi) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3';
+          card.innerHTML = `
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">QCM ${qi + 1}</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white ltr text-left">${q.question}</h3>
+            <div class="qcm-opts flex flex-col gap-2"></div>
+            <div class="qcm-note hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200"></div>
+          `;
+          const optsBox = card.querySelector('.qcm-opts');
+          const noteBox = card.querySelector('.qcm-note');
+          q.options.forEach((opt, oi) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tap-btn w-full text-left ltr px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-sm font-semibold hover:border-indigo-400';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => {
+              optsBox.querySelectorAll('button').forEach((b, bi) => {
+                b.disabled = true;
+                if (bi === Number(q.correctIndex)) b.className = 'w-full text-left ltr px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 text-sm font-bold';
+                else if (bi === oi) b.className = 'w-full text-left ltr px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 text-sm font-bold';
+                else b.className = 'w-full text-left ltr px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 opacity-50 text-sm';
+              });
+              noteBox.textContent = q.note || '';
+              noteBox.classList.remove('hidden');
+            });
+            optsBox.appendChild(btn);
+          });
+          box.appendChild(card);
+        });
+      }
+    }
+
+    document.getElementById('nav-home-btn').addEventListener('click', () => { showView('home-view'); renderModulesGrid(); });
+    document.getElementById('back-home-btn').addEventListener('click', () => { showView('home-view'); renderModulesGrid(); });
+
+    // =========================================================================
+    // 8. ADMIN PANEL
+    // =========================================================================
+    document.getElementById('nav-admin-btn').addEventListener('click', () => {
+      if (!isAdmin()) { showToast('خاص بالأدمن فقط', 'error'); return; }
+      renderAdminPanel();
+      showView('admin-view');
+    });
+    document.getElementById('admin-back-home').addEventListener('click', () => { showView('home-view'); renderModulesGrid(); });
+
+    const adminType = document.getElementById('admin-content-type');
+    adminType.addEventListener('change', () => {
+      const t = adminType.value;
+      document.getElementById('admin-extra-group').classList.toggle('hidden', t !== 'exercise');
+      document.getElementById('admin-solution-group').classList.toggle('hidden', t !== 'exercise');
+      document.getElementById('admin-qcm-group').classList.toggle('hidden', t !== 'qcm');
+      document.getElementById('admin-body-group').classList.toggle('hidden', t === 'qcm');
+    });
+
+    function renderAdminPanel() {
+      document.getElementById('admin-module-select').innerHTML = modules.map((m) => `<option value="${m.id}">${m.icon || ''} ${m.title}</option>`).join('');
+      document.getElementById('admin-modules-summary').innerHTML = modules.map((m) => `
+        <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-4">
+          <p class="font-extrabold text-sm text-slate-900 dark:text-white ltr text-right">${m.icon || ''} ${m.title}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${(m.chapters || []).length} فصول • ${(m.exercises || []).length} TD • ${(m.qcms || []).length} QCM</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('admin-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const mod = modules.find((m) => m.id === document.getElementById('admin-module-select').value);
+      if (!mod) return;
+      const t = adminType.value;
+      const title = document.getElementById('admin-title-input').value.trim().replace(/</g, '&lt;');
+      const body = document.getElementById('admin-body-input').value.trim().replace(/</g, '&lt;');
+
+      if (t === 'chapter') {
+        mod.chapters.push({
+          id: `ch-${Date.now()}`,
+          number: `Chapitre ${mod.chapters.length + 1}`,
+          title,
+          sections: [{ heading: 'I. Contenu du chapitre', subsections: [{ sub: '1. Points essentiels', text: body }] }]
+        });
+      } else if (t === 'summary') {
+        if (!mod.summaries.length) mod.summaries.push({ title: 'Fiche ajoutée', items: [] });
+        mod.summaries[0].items.push([title, body]);
+      } else if (t === 'exercise') {
+        mod.exercises.push({
+          title,
+          difficulty: document.getElementById('admin-difficulty').value,
+          statement: body,
+          hint: document.getElementById('admin-hint-input').value.trim().replace(/</g, '&lt;'),
+          solution: document.getElementById('admin-solution-input').value.trim().replace(/</g, '&lt;')
+        });
+      } else if (t === 'qcm') {
+        mod.qcms.push({
+          question: title,
+          options: [0, 1, 2, 3].map((i) => document.getElementById(`admin-opt-${i}`).value.trim() || `Option ${i + 1}`),
+          correctIndex: Number(document.getElementById('admin-correct-index').value),
+          note: document.getElementById('admin-qcm-note').value.trim()
+        });
+      }
+      saveModules();
+      e.target.reset();
+      adminType.dispatchEvent(new Event('change'));
+      renderAdminPanel();
+      renderModulesGrid();
+      showToast('تمت الإضافة بنجاح');
+    });
+
+    document.getElementById('admin-reset-data').addEventListener('click', async () => {
+      if (!(await confirmDialog('استعادة البيانات الافتراضية؟', 'سيتم مسح التعديلات المحلية.'))) return;
+      modules = structuredClone(DEFAULT_MODULES);
+      saveModules();
+      renderAdminPanel();
+      renderModulesGrid();
+      showToast('تمت الاستعادة', 'info');
+    });
+
+    renderModulesGrid();
+  </script>
+</body>
+</html>
