@@ -476,16 +476,16 @@
     // =========================================================================
     const ADMIN_EMAIL = "aaalone799@gmail.com";
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBN6ozURPQw-8GhV_attymgnxKVzKu9tQM",
+      authDomain: "ucd-physics-s2.firebaseapp.com",
+      projectId: "ucd-physics-s2",
+      storageBucket: "ucd-physics-s2.firebasestorage.app",
+      messagingSenderId: "470928426412",
+      appId: "1:470928426412:web:f0a87f36f37381a93ba609"
     };
 
     const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
-    let auth = null;
+    let auth = null, db = null, FS = null;
     if (isFirebaseConfigured) {
       try {
         const base = "https://www.gstatic.com/firebasejs/11.6.1/";
@@ -494,6 +494,8 @@
         ({ signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } = fa);
         const app = initializeApp(firebaseConfig);
         auth = fa.getAuth(app);
+        FS = await import(base + "firebase-firestore.js");
+        db = FS.getFirestore(app);
         document.getElementById('firebase-status-note').classList.add('hidden');
       } catch (e) {
         console.warn("Firebase init fallback:", e);
@@ -1151,7 +1153,66 @@
         adminBtn.classList.add('hidden'); adminBtn.classList.remove('inline-flex');
       }
     }
-    if (auth) onAuthStateChanged(auth, (u) => { currentUser = u; updateAuthUI(); });
+    if (auth) onAuthStateChanged(auth, (u) => { currentUser = u; updateAuthUI(); window.ucdAuthChanged && window.ucdAuthChanged(u); });
+
+    // ===== Google-only gate + weekly leaderboard =====
+    const PRIZE_TEXT = '🏆 الأول فكل أسبوع كيربح جائزة (بدلها كيف بغيتي). كل جواب QCM صحيح = 10 نقط، والترتيب كيتصفر كل نهار الإثنين.';
+    const weekKey = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+    const shortName = (u) => (u.displayName || 'طالب').split(' ')[0].slice(0, 12);
+    const docRef = (u) => FS.doc(db, 'scores', weekKey() + '_' + u.uid);
+    let done = new Set(), loaded = false;
+    const gate = document.createElement('div');
+    gate.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:#0b1020;color:#fff;text-align:center';
+    gate.innerHTML = '<div style="max-width:340px"><div style="font-size:42px">🎓</div><h2 style="font-size:20px;font-weight:800;margin:12px 0">UCD Physics S2</h2><p style="font-size:14px;opacity:.8;margin-bottom:20px">سجّل الدخول بحساب Google باش تدخل وتنافس على الجوائز</p><button id="gate-btn" style="display:none;width:100%;padding:14px;border-radius:14px;background:#fff;color:#111;font-weight:800;font-size:15px">الدخول بـ Google</button><p id="gate-msg" style="font-size:12px;color:#fda4af;margin-top:12px"></p></div>';
+    const lbBtn = document.createElement('button');
+    lbBtn.textContent = '🏆';
+    lbBtn.style.cssText = 'display:none;position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;width:52px;height:52px;border-radius:50%;background:#4f46e5;color:#fff;font-size:24px;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+    const lb = document.createElement('div');
+    lb.style.cssText = 'position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)';
+    lb.innerHTML = '<div style="width:100%;max-width:480px;max-height:85%;overflow:auto;background:#111827;color:#fff;border-radius:24px 24px 0 0;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-weight:800;font-size:18px">🏆 ترتيب هاد الأسبوع</h3><button id="lb-close" style="font-size:22px;color:#fff">✕</button></div><p id="lb-prize" style="font-size:12px;opacity:.8;margin:8px 0 12px"></p><ol id="lb-list" style="font-size:14px;list-style:none;padding:0"></ol></div>';
+    document.body.append(gate, lbBtn, lb);
+    document.getElementById('gate-btn').addEventListener('click', async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { document.getElementById('gate-msg').textContent = e.code === 'auth/unauthorized-domain' ? 'خاص تزيد هاد الدومين فـ Firebase ← Authentication ← Authorized domains' : 'ما تسجلش الدخول، عاود حاول'; }
+    });
+    document.getElementById('lb-close').addEventListener('click', () => { lb.style.display = 'none'; });
+    window.ucdAuthChanged = async (u) => {
+      gate.style.display = u ? 'none' : 'flex';
+      document.getElementById('gate-btn').style.display = u ? 'none' : 'block';
+      lbBtn.style.display = u && db ? 'block' : 'none';
+      done = new Set(); loaded = false;
+      if (u && db) {
+        try { const sn = await FS.getDoc(docRef(u)); if (sn.exists()) done = new Set(sn.data().done || []); loaded = true; }
+        catch (e) { console.warn(e); }
+      }
+    };
+    window.ucdPoint = async (key) => {
+      const u = auth && auth.currentUser;
+      if (!u || !db || !loaded || done.has(key) || done.size >= 60) return;
+      done.add(key);
+      try {
+        await FS.setDoc(docRef(u), { uid: u.uid, name: shortName(u), week: weekKey(), done: [...done], points: done.size * 10, updatedAt: FS.serverTimestamp() });
+        showToast('+10 نقط 🎯');
+      } catch (e) { done.delete(key); console.warn(e); }
+    };
+    lbBtn.addEventListener('click', async () => {
+      lb.style.display = 'flex';
+      document.getElementById('lb-prize').textContent = PRIZE_TEXT;
+      const list = document.getElementById('lb-list');
+      list.textContent = '...';
+      try {
+        const snap = await FS.getDocs(FS.query(FS.collection(db, 'scores'), FS.where('week', '==', weekKey()), FS.limit(300)));
+        const rows = snap.docs.map((d) => d.data()).sort((a, b) => b.points - a.points || ((a.updatedAt && a.updatedAt.seconds) || 0) - ((b.updatedAt && b.updatedAt.seconds) || 0)).slice(0, 10);
+        list.textContent = rows.length ? '' : 'ما حد مازال دار QCM هاد الأسبوع. كن الأول! 🥇';
+        rows.forEach((x, i) => {
+          const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b');
+          li.style.cssText = 'display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:' + (x.uid === auth.currentUser.uid ? '#3730a3' : '#1f2937');
+          a.textContent = (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + x.name;
+          b.textContent = x.points;
+          li.append(a, b); list.appendChild(li);
+        });
+      } catch (e) { list.textContent = 'ما قدرناش نجيبو الترتيب، عاود حاول'; }
+    });
 
     const authModal = document.getElementById('auth-modal');
     document.getElementById('nav-auth-btn').addEventListener('click', () => authModal.classList.remove('hidden'));
@@ -1510,6 +1571,7 @@
                 else b.className = 'w-full text-left ltr px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-800 opacity-50 text-sm';
               });
               noteBox.textContent = q.note || '';
+              if (oi === Number(q.correctIndex) && window.ucdPoint) window.ucdPoint((typeof mod !== 'undefined' ? mod.id : 'm') + ':' + q.question);
               noteBox.classList.remove('hidden');
             });
             optsBox.appendChild(btn);
